@@ -1,0 +1,81 @@
+#define crvena_LED 11
+#define zuta_LED 10
+#define zelena_LED 9
+#define tipkalo1 2
+#define tipkalo2 3
+
+bool stanjeTipkala1;
+bool stanjeTipkala2;
+bool zadnjeStanjeTipkala = HIGH;
+
+byte rezimRada = 0;
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(crvena_LED, OUTPUT);
+  pinMode(zuta_LED, OUTPUT);
+  pinMode(zelena_LED, OUTPUT);
+
+  pinMode(tipkalo1, INPUT_PULLUP);
+  pinMode(tipkalo2, INPUT_PULLUP);
+
+  digitalWrite(crvena_LED, LOW);
+  digitalWrite(zuta_LED, LOW);
+  digitalWrite(zelena_LED, LOW);
+}
+void loop() {
+  stanjeTipkala1 = digitalRead(tipkalo1);
+  stanjeTipkala2 = digitalRead(tipkalo2);
+
+  if (stanjeTipkala2 == LOW) {
+    rezimRada = 0;
+  }
+
+  if (stanjeTipkala1 == LOW && zadnjeStanjeTipkala == HIGH) {
+    rezimRada = (rezimRada + 1) % 4;
+  }
+
+zadnjeStanjeTipkala = stanjeTipkala1;
+Serial.print("Rezim rada: ");
+Serial.println(rezimRada);
+
+ switch(rezimRada){
+    case 0:
+    digitalWrite(crvena_LED, LOW);
+    digitalWrite(zuta_LED, LOW);
+    digitalWrite(zelena_LED, LOW);
+    Serial.println("Rezim 0: ISKLJUCENO");
+    break;
+
+    case 1:
+    digitalWrite(crvena_LED, LOW);
+    digitalWrite(zuta_LED, LOW);
+    digitalWrite(zelena_LED, HIGH);
+    Serial.println("Rezim 1: EKO RAD");
+    break;
+
+    case 2:
+    digitalWrite(crvena_LED, LOW);
+    digitalWrite(zuta_LED, HIGH);
+    digitalWrite(zelena_LED, LOW);
+    Serial.println("Rezim 2: POJACANI RAD");
+    break;
+
+    case 3:
+    digitalWrite(crvena_LED, HIGH);
+    digitalWrite(zuta_LED, LOW);
+    digitalWrite(zelena_LED, LOW);
+    Serial.println("Rezim 3: MAKSIMALNO OPTERECENJE");
+    break;
+
+    default:
+    digitalWrite(crvena_LED, HIGH);
+    digitalWrite(zuta_LED, HIGH);
+    digitalWrite(zelena_LED, HIGH);
+    Serial.println("Pogreska: nepoznat rezim!");
+    break;
+
+
+
+  }
+}
